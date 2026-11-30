@@ -1,5 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import unittest
-from engine import pct_growth, classify, score
+from product_radar.engine import pct_growth, classify, score
 
 class EngineTests(unittest.TestCase):
     def test_growth(self):

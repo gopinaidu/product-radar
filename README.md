@@ -1,63 +1,59 @@
-# Product Radar — Hybrid Product Opportunity Engine
+# Product Radar
 
-An early-stage, US-focused dropshipping product research prototype. Discover Google search trends, retain raw evidence, and experiment with product opportunity scoring.
+Hybrid product opportunity engine for US dropshipping research. **Milestone 1: data ingestion and scoring prototype.** This repository does not yet contain validated real-product recommendations.
 
-## Current status
+## Repository layout
 
-- Google Trends Trending Now US RSS importer (network access required for live fetch)
-- Google Trends Explore single-keyword historical CSV importer
-- SQLite source-level history, stable deduplication, import provenance
-- Research keyword/product mapping and basic report
-- Separate scoring engine using **synthetic demo observations** only
-- No live product opportunity rankings or supplier validation yet
+```text
+product-radar/
+├── src/product_radar/
+│   ├── __init__.py        # Python package
+│   ├── trends.py          # Google Trends RSS and Explore CSV connectors + SQLite history
+│   └── engine.py          # Experimental opportunity scoring
+├── scripts/
+│   ├── trends.py          # CLI: import/fetch/report
+│   └── score_demo.py      # CLI: score synthetic examples
+├── data/
+│   ├── samples/           # Synthetic product + observation datasets
+│   ├── fixtures/          # Synthetic Google Trends RSS / CSV inputs
+│   └── runtime/           # Generated local SQLite and JSON (gitignored)
+├── tests/                 # unittest coverage
+├── docs/
+│   └── architecture.md
+├── .github/workflows/     # CI checks
+└── README.md
+```
 
-Python 3.10+; no third-party packages required.
+Requires **Python 3.10+**; no external Python packages needed for this prototype. Execute commands from the repository root.
 
-## Quickstart
+## Quick start
 
 ```bash
 python -m unittest discover -s tests -v
-python trends.py import-rss examples/sample_trends_rss.xml
-python trends.py import-explore examples/sample_explore.csv --keyword "drawer organizer"
-python trends.py map-keyword --product-id P001 --keyword "drawer organizer"
-python trends.py report
-python engine.py
+python scripts/trends.py import-rss data/fixtures/sample_trends_rss.xml
+python scripts/trends.py import-explore data/fixtures/sample_explore.csv --keyword "drawer organizer"
+python scripts/trends.py map-keyword --product-id P001 --keyword "drawer organizer"
+python scripts/trends.py report
+python scripts/score_demo.py
 ```
 
-**Sample CSV/XML inputs are synthetic** and exist only to test the pipeline. Running `engine.py` ranks fictional product observations, not real current trends.
-
-## Real US Trends collection
+## Real US trend collection
 
 ```bash
-python trends.py fetch-rss
-python trends.py report
+python scripts/trends.py fetch-rss
+python scripts/trends.py report
 ```
 
-If network fetch is blocked, use the RSS export from https://trends.google.com/trending and import with `python trends.py import-rss your-feed.xml`.
+The live RSS fetch requires internet access and has **not been verified end to end**. Alternatively export RSS from https://trends.google.com/trending and import it using `import-rss`.
 
-Historical series: use https://trends.google.com/trends/explore, select **United States**, **one keyword**, a historical date window, and export CSV:
+To import historical search-interest for **one US keyword**, export a CSV from https://trends.google.com/trends/explore and run:
 
 ```bash
-python trends.py import-explore multiTimeline.csv --keyword "drawer organizer" --market US
+python scripts/trends.py import-explore your-export.csv --keyword "drawer organizer" --market US
 ```
 
-**Interpretation:** RSS reported searches are approximate lower bounds, not sales. Explore index values are 0–100 relative to a specific export context and are **not directly comparable across independently normalized exports**. Do not combine these with generic social counts as if they shared a scale.
+**Data constraints:** Google Trends RSS approximate counts are lower bounds, not purchases. Explore values are normalized 0–100 within an export: do not directly compare independently normalized CSVs. The data under `data/samples` and `data/fixtures` is **synthetic** and only for demonstrations/tests; the opportunity weights and thresholds are unvalidated.
 
-## Architecture
+## Development
 
-- `trends.py` — source ingestion, normalization, durable `trend_signals` table
-- `engine.py` — isolated, rules-based prototype scoring on sample data
-- `products.csv`, `observations.csv` — **demo inputs, not verified marketplace evidence**
-- `examples/` — artificial input fixtures
-- `tests/` — ingestion and scoring tests
-- `radar.db`, `ranked_products.json` — locally generated and ignored by Git
-
-## Next steps
-
-1. Verify live fetch behavior against the current Google Trends RSS format.
-2. Create an approved, maintained product keyword watchlist.
-3. Track at least 8–12 weeks of like-for-like observations per keyword.
-4. Build product relevance and data coverage checks before joining real signals to scoring.
-5. Add marketplace demand and supplier-price evidence, then backtest recommendations.
-
-The 75+ shortlist threshold and scoring weights are **hypotheses**, not validated purchasing recommendations.
+All runtime outputs go under `data/runtime/` and are ignored by Git. CI runs the unit test suite. See [architecture notes](docs/architecture.md) for module boundaries and next steps.

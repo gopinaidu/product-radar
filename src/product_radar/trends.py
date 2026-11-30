@@ -12,8 +12,9 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-BASE=Path(__file__).resolve().parent
-DB=BASE/"radar.db"
+BASE=Path(__file__).resolve().parents[2]
+RUNTIME=BASE/"data"/"runtime"
+DB=RUNTIME/"radar.db"
 RSS_URL="https://trends.google.com/trending/rss?geo=US"
 HT="{https://trends.google.com/trending/rss}"
 
@@ -21,6 +22,7 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 def connection(path=DB):
+    Path(path).parent.mkdir(parents=True,exist_ok=True)
     cx=sqlite3.connect(path)
     cx.executescript("""
     CREATE TABLE IF NOT EXISTS trend_ingest_runs(

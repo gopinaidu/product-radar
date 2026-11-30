@@ -6,8 +6,10 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-BASE=Path(__file__).resolve().parent
-DB=BASE/"radar.db"
+BASE=Path(__file__).resolve().parents[2]
+SAMPLES=BASE/"data"/"samples"
+RUNTIME=BASE/"data"/"runtime"
+DB=RUNTIME/"radar.db"
 WEIGHTS={"demand":.30,"social":.20,"profit":.25,"competition":.15,"fulfillment":.10}
 
 def clamp(x):
@@ -63,8 +65,8 @@ def score(p,weeks):
        social_growth_pct=round(mg,1) if mg is not None else None,dimensions=dims)
 
 def run():
-    products=load_csv(BASE/"products.csv")
-    observations=load_csv(BASE/"observations.csv")
+    products=load_csv(SAMPLES/"products.csv")
+    observations=load_csv(SAMPLES/"observations.csv")
     by_id=defaultdict(list)
     for obs in observations: by_id[obs["product_id"]].append(obs)
     results=[]
@@ -72,6 +74,7 @@ def run():
         history=sorted(by_id[product["product_id"]],key=lambda x:x["week"])
         if len(history)>=4: results.append(score(product,history[-4:]))
     results.sort(key=lambda x:(x["status"]!="shortlist",-(x["score"] or 0)))
+    RUNTIME.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(DB) as cx:
         cx.execute("""CREATE TABLE IF NOT EXISTS runs(
           run_date TEXT,product_id TEXT,score REAL,status TEXT,payload TEXT,
@@ -79,7 +82,7 @@ def run():
         for r in results:
             cx.execute("INSERT OR REPLACE INTO runs VALUES (?,?,?,?,?)",
               (date.today().isoformat(),r["product_id"],r["score"],r["status"],json.dumps(r)))
-    (BASE/"ranked_products.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
+    (RUNTIME/"ranked_products.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
     for r in results: print(f'{r["score"]:>5} | {r["status"]:<13} | {r["stage"]:<13} | {r["product"]}')
     print(f"Saved {len(results)} synthetic demo rankings")
 

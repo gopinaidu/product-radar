@@ -1,8 +1,8 @@
 __pycache__/
 *.py[cod]
-*.db
-*.sqlite
-ranked_products.json
-.env
 .venv/
+.env
 .DS_Store
+.pytest_cache/
+data/runtime/*
+!data/runtime/.gitkeep

@@ -2,8 +2,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from trends import parse_rss,parse_explore_csv,connection,insert_signals,parse_volume
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from product_radar.trends import parse_rss,parse_explore_csv,connection,insert_signals,parse_volume
 
 RSS=b'''<rss xmlns:ht="https://trends.google.com/trending/rss"><channel>
 <item><title>drawer organizer</title><pubDate>Mon, 30 Nov 2026 09:00:00 -0500</pubDate><ht:approx_traffic>2K+</ht:approx_traffic></item>

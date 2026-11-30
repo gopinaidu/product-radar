@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+ranked_products.json
+.env
+.venv/
+.DS_Store

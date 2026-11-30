@@ -1,0 +1,6 @@
+product_id,product_name,category,selling_price,supplier_cost,shipping,fees,return_allowance,estimated_cac,competition_score,fulfillment_score,shipping_days,restricted_flag
+P001,Modular drawer dividers,Home,34.99,8.00,4.00,1.30,1.40,6.00,82,88,6,false
+P002,Travel cable organizer,Travel,24.99,5.50,3.00,1.10,1.00,6.00,65,90,7,false
+P003,Motorcycle helmet wall hook,Motorcycle,39.99,13.00,5.00,1.60,1.50,8.00,70,85,8,false
+P004,Compact pet grooming brush,Pet,22.99,4.00,3.50,1.20,1.20,7.00,45,80,9,false
+P005,Decorative rechargeable lamp,Home,29.99,9.00,6.00,1.30,2.00,8.00,70,50,20,true

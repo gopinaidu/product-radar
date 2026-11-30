@@ -9,10 +9,12 @@ product-radar/
 ├── src/product_radar/
 │   ├── __init__.py        # Python package
 │   ├── trends.py          # Google Trends RSS and Explore CSV connectors + SQLite history
-│   └── engine.py          # Experimental opportunity scoring
+│   ├── engine.py          # Experimental opportunity scoring
+│   └── classifier.py      # RSS product relevance classification
 ├── scripts/
 │   ├── trends.py          # CLI: import/fetch/report
-│   └── score_demo.py      # CLI: score synthetic examples
+│   ├── score_demo.py      # CLI: score synthetic examples
+│   └── classify.py        # CLI: classify RSS terms and review candidates
 ├── data/
 │   ├── samples/           # Synthetic product + observation datasets
 │   ├── fixtures/          # Synthetic Google Trends RSS / CSV inputs
@@ -34,6 +36,8 @@ python scripts/trends.py import-rss data/fixtures/sample_trends_rss.xml
 python scripts/trends.py import-explore data/fixtures/sample_explore.csv --keyword "drawer organizer"
 python scripts/trends.py map-keyword --product-id P001 --keyword "drawer organizer"
 python scripts/trends.py report
+python scripts/classify.py classify
+python scripts/classify.py candidates --label possible_product
 python scripts/score_demo.py
 ```
 
@@ -53,6 +57,29 @@ python scripts/trends.py import-explore your-export.csv --keyword "drawer organi
 ```
 
 **Data constraints:** Google Trends RSS approximate counts are lower bounds, not purchases. Explore values are normalized 0–100 within an export: do not directly compare independently normalized CSVs. The data under `data/samples` and `data/fixtures` is **synthetic** and only for demonstrations/tests; the opportunity weights and thresholds are unvalidated.
+
+## Product relevance classification (next phase)
+
+After importing or fetching RSS signals, classify them:
+
+```bash
+python scripts/classify.py classify
+python scripts/classify.py candidates --label possible_product
+python scripts/classify.py candidates --label product
+python scripts/classify.py candidates --label uncertain
+```
+
+Use `--label all` to audit every label. The table records classifier version, detected tokens, a plain-language reason, confidence heuristic, and the original `signal_id` for each signal. This is **not an ML probability or a confirmed product**.
+
+To manually correct a misclassification:
+
+```bash
+python scripts/classify.py review SIGNAL_ID --label possible_product --note "Verified physical product"
+```
+
+Manual overrides survive future rule-based reclassification. Data is retained in `data/runtime/radar.db`. The underlying RSS signals remain unchanged. Example: `bearista glass cold cup` is tentatively product-related, a football matchup is non-product, and the ambiguous term `memory` needs review. Famous brands and licensed fictional products are not assumed legal or suitable to resell.
+
+The classifier intentionally favors conservative, explainable heuristics over recall. It is **not** yet connected to supplier validation or production opportunity scoring.
 
 ## Development
 
